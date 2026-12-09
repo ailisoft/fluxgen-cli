@@ -606,7 +606,17 @@ def test_interactive_main_starts_and_exits_cleanly(monkeypatch, capsys):
     """`fluxgen interactive` reaches the REPL loop instead of NameError."""
     cli = load_cli_without_mflux()
     inputs = iter(["help", "exit"])
-    monkeypatch.setattr("builtins.input", lambda _prompt="": next(inputs))
+
+    def fake_input(_prompt=""):
+        try:
+            return next(inputs)
+        except StopIteration:
+            # Raise EOFError, not StopIteration: the REPL's broad
+            # ``except Exception`` would swallow the latter and loop
+            # forever, hanging the test instead of failing it.
+            raise EOFError from None
+
+    monkeypatch.setattr("builtins.input", fake_input)
 
     with patch.object(cli, "load_config", return_value={}):
         cli.main(["interactive"])
