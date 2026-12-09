@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Fixed `fluxgen interactive` / `fluxgen repl` crashing on startup with
+  `NameError: name 'InteractiveParser' is not defined`. The CLI package split moved
+  `InteractiveParser` into `fluxgen.cli.interactive` without re-importing it into
+  `fluxgen.cli`, so the REPL-only `get_parser(interactive=True)` path was broken and
+  untested. Added regression tests for interactive parser construction, `ParserExit`
+  handling, and REPL startup.
 - Added `iris-3b` (Iris 3B Turbo) as a generation-only model: 3B pixel-space transformer
   (no VAE decode step) with a Qwen3 4B text encoder, fixed 4-step guidance-free schedule.
   `--steps` and step presets are accepted but have no effect (mflux replaces the schedule

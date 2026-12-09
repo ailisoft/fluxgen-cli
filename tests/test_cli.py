@@ -579,6 +579,43 @@ def test_normal_command_still_loads_config():
     handle_generate.assert_called_once()
 
 
+# ── Interactive REPL ──────────────────────────────────────────────────────────
+
+
+def test_interactive_parser_raises_instead_of_exiting():
+    """get_parser(interactive=True) must use the ParserExit subclass.
+
+    Regression test for the cli-package split: ``InteractiveParser``
+    moved to ``fluxgen.cli.interactive`` but was not re-imported into
+    ``fluxgen.cli``, so entering the REPL raised NameError.
+    """
+    cli = load_cli_without_mflux()
+    from fluxgen.cli.interactive import InteractiveParser, ParserExit
+
+    parser = cli.get_parser({}, "0.0.0", interactive=True)
+    assert isinstance(parser, InteractiveParser)
+    assert cli.InteractiveParser is InteractiveParser
+
+    # --help inside the REPL must not terminate the process; it raises
+    # the catchable ParserExit that handle_interactive swallows.
+    with pytest.raises(ParserExit):
+        parser.parse_args(["--help"])
+
+
+def test_interactive_main_starts_and_exits_cleanly(monkeypatch, capsys):
+    """`fluxgen interactive` reaches the REPL loop instead of NameError."""
+    cli = load_cli_without_mflux()
+    inputs = iter(["help", "exit"])
+    monkeypatch.setattr("builtins.input", lambda _prompt="": next(inputs))
+
+    with patch.object(cli, "load_config", return_value={}):
+        cli.main(["interactive"])
+
+    captured = capsys.readouterr()
+    assert "fluxgen v" in captured.out
+    assert "Generate an image" in captured.out
+
+
 # ── Cleanup pass: __version__, max_edit_dimension ───────
 
 

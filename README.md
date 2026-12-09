@@ -25,6 +25,17 @@ uv sync --dev
 uv run fluxgen --help
 ```
 
+> [!IMPORTANT]
+> `uv tool install` copies the source into an isolated environment; it does **not** track
+> later edits in the working tree. After changing the code, reinstall before using the
+> global `fluxgen` command:
+>
+> ```bash
+> uv tool install . --force
+> ```
+>
+> To run the current working tree without reinstalling, use `uv run fluxgen ...` instead.
+
 ---
 
 ## Requirements & Authentication

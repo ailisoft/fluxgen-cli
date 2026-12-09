@@ -51,6 +51,7 @@ from fluxgen.cli.commands import (
     handle_generate,
 )
 from fluxgen.cli.interactive import (
+    InteractiveParser,
     add_interactive_parser,
     handle_interactive,
 )
@@ -302,6 +303,7 @@ def main(argv=None):
 __all__ = [
     "COMMANDS",
     "GLOBAL_FLAGS",
+    "InteractiveParser",
     "PASSTHROUGH_FLAGS",
     "_cached_version",
     "_get_version",
